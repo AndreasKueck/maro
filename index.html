@@ -1,1145 +1,234 @@
 <!DOCTYPE html>
 <html lang="eo">
 <head>
-  <meta charset="UTF-8">
-  <meta name="description"
-        content="Wasserstands- und Gezeitenprognosen auf Basis harmonischer Konstituenten. Prognozoj de akvoniveloj kaj tajdoj.">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wasserstands- und Gezeitenprognosen auf Basis harmonischer Konstituenten. Prognozoj de akvoniveloj kaj tajdoj.">
   <base target="_top">
   <title>Prognozo de akvoniveloj per TICON-4-datumoj</title>
-
   <style>
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-
-    body {
-      margin: 0;
-      color: #172b3a;
-      background: white;
-      font: 16px/1.5 system-ui, sans-serif;
-    }
-
-    main {
-      max-width: 980px;
-      margin: auto;
-      padding: 16px;
-    }
-
-    header, footer { text-align: center; }
-    h1 { font: bold clamp(1.6rem, 4vw, 2.3rem) Georgia, serif; }
-    h2 { font-size: 1.35rem; }
-    h3 { font-size: 1.1rem; }
-    a { color: #075985; }
-    label { display: block; margin-bottom: 4px; font-weight: 650; }
-
-    .panel, .box {
-      min-width: 0;
-      padding: 16px;
-      margin: 16px 0;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-    }
-
-    .active {
-      border-left: 5px solid #075985;
-      background: #f0f9ff;
-      padding: 10px 14px;
-      overflow-wrap: anywhere;
-    }
-
-    .small { font-size: .93rem; }
-    .error { color: #9c1919; }
-    .note { color: #415565; }
-    .actions, .nav, .time {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    input, select, button, textarea {
-      font: inherit;
-      color: inherit;
-    }
-
-    input, select, button {
-      min-height: 42px;
-      padding: 7px 10px;
-      border: 1px solid #aab9c5;
-      border-radius: 7px;
-      background: white;
-    }
-
-    button, summary { cursor: pointer; }
-    button:hover:not(:disabled) { background: #e1f3ff; }
-    button.primary {
-      background: #075985;
-      color: white;
-      border-color: #075985;
-    }
-    button.primary:hover:not(:disabled) { background: #0c4a6e; }
-    button:disabled { opacity: .6; cursor: default; }
-    :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
-
-    fieldset {
-      border: 0;
-      padding: 0;
-      margin: 0;
-      min-width: 0;
-    }
-
-    #stationQuery { flex: 1 1 230px; min-width: 0; }
-    #stationHits {
-      list-style: none;
-      padding: 0;
-      margin: 8px 0;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-    #stationHits button {
-      width: 100%;
-      text-align: left;
-      margin-bottom: 4px;
-      overflow-wrap: anywhere;
-    }
-    #stationHits .preferred-hit {
-      padding: 8px 10px;
-      margin-bottom: 4px;
-      border: 1px solid #aab9c5;
-      border-left: 5px solid #075985;
-      border-radius: 7px;
-      background: #f0f9ff;
-      overflow-wrap: anywhere;
-    }
-    #stationHits .preferred-hit a { font-weight: 650; }
-
-    #povumo {
-      width: 100%;
-      min-height: 200px;
-      padding: 8px;
-      font: 13px/1.45 monospace;
-      resize: vertical;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 24px;
-    }
-
-    .calendar {
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-    }
-
-    .nav { flex-wrap: nowrap; }
-    #month { flex: 1; min-width: 0; }
-    .week, #days {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 3px;
-      text-align: center;
-    }
-    .week { margin: 8px 0; font-size: .85rem; }
-    #days button { padding: 3px 0; min-height: 36px; }
-    #days button.today { border: 2px solid #075985; }
-    #days button.selected { background: #075985; color: white; }
-
-    table { border-collapse: collapse; }
-    th, td { text-align: left; padding: 6px; vertical-align: top; }
-    #eventsTable { width: 100%; }
-    #eventsTable th, #eventsTable td { border-bottom: 1px solid #ddd; }
-    .scroll { overflow-x: auto; }
-    #waterCurve { display: block; width: 100%; height: auto; }
-    details { margin: 12px 0; }
-    summary { font-weight: 650; }
-    iframe { width: 100%; height: 420px; border: 1px solid #ccc; }
-    code { overflow-wrap: anywhere; }
-    footer { padding: 24px 0 80px; }
-
-    @media (max-width: 650px) {
-      .grid { grid-template-columns: 1fr; gap: 10px; }
-      main { padding: 10px; }
-      .panel, .box { padding: 11px; }
-    }
+    *{box-sizing:border-box} [hidden]{display:none!important}
+    body{margin:0;color:#172b3a;font:16px/1.5 system-ui,sans-serif}
+    main{max-width:980px;margin:auto;padding:16px} header,footer{text-align:center}
+    h1{font:bold clamp(1.6rem,4vw,2.3rem) Georgia,serif} h2{font-size:1.35rem}
+    h3{font-size:1.1rem} a{color:#075985} label,summary{font-weight:650}
+    .panel,.box,.calendar{min-width:0;border:1px solid #cbd5e1;border-radius:9px;padding:15px;margin:14px 0}
+    .active,.preferred{background:#f0f9ff;border-left:5px solid #075985;padding:10px;overflow-wrap:anywhere}
+    .small{font-size:.93rem}.note{color:#415565}.error{color:#9c1919}
+    .actions,.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    input,select,button,textarea{font:inherit;color:inherit}
+    input,select,button{min-height:42px;padding:6px 10px;border:1px solid #aab9c5;border-radius:7px;background:white}
+    button,summary{cursor:pointer} button:hover:not(:disabled){background:#e1f3ff}
+    button.primary,#days .selected{background:#075985;color:white}
+    button:disabled{opacity:.6;cursor:default}
+    :focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+    fieldset{border:0;margin:0;padding:0;min-width:0}
+    #stationQuery{flex:1 1 230px} #stationHits{list-style:none;padding:0;max-height:320px;overflow:auto}
+    #stationHits button{width:100%;text-align:left;overflow-wrap:anywhere}
+    textarea,#lensPlace{width:100%} textarea{font:13px/1.45 monospace;padding:8px}
+    .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+    .nav{flex-wrap:nowrap} #month{flex:1;min-width:0}
+    .week,#days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+    .week{margin:8px 0}.today{border:2px solid #075985}
+    #days button{padding:2px;min-height:36px}
+    table{border-collapse:collapse}th,td{text-align:left;padding:6px}
+    #eventsTable{width:100%}#eventsTable td,#eventsTable th{border-bottom:1px solid #ddd}
+    .scroll{overflow-x:auto}canvas{width:100%;height:auto;touch-action:pan-y pinch-zoom;cursor:crosshair}
+    details{margin:12px 0} iframe{width:100%;height:420px;border:1px solid #ccc}
+    code{overflow-wrap:anywhere} footer{padding:24px 0 80px}
+    @media(max-width:650px){.grid{grid-template-columns:1fr;gap:5px}main,.panel,.box{padding:10px}}
   </style>
 </head>
-
 <body>
 <main>
-  <header>
-    <h1>Prognozo de akvoniveloj per TICON-4-datumoj</h1>
-    <p>Privata neoficiala prognozo ne tauga por navigaciaj celoj;
-      bazo: harmona metodo.</p>
-    <p>
-      <a href="https://gist.github.com/AndreasKueck/a62016ed4c3efaa477691de06af8d794"
-         target="_blank">Diversaj apoj kaj pli</a> |
-      <a href="#maro" target="_self">Snapchat-lenso “Maro: sep horoj”</a> |
-      <a href="https://github.com/AndreasKueck/maro" target="_blank">GitHub-deponejo</a> |
-      <a href="https://grok.com/share/c2hhcmQtNA_400782cd-162d-42bf-93dc-dc6798a04b29"
-         target="_blank">Grok-Tajdo</a>
-    </p>
-    <p>
-      Por chiu el jenaj lokoj ekzistas ret-apo kaj Snapchat-lenso
-      surbaze de la metodo nome harmona prezento de neegalajhoj
-      (germane: „harmonische Darstellung der Ungleichheiten“).
-      Koncerne germanajn lokojn prognozoj per ghi ordinare estas pli
-      proksimaj al oficialaj prognozoj kaj al la realo, ol prognozoj
-      per la harmona metodo.
-      <br>
-      <span id="otherApps"></span>
-    </p>
-  </header>
+<header>
+  <h1>Prognozo de akvoniveloj per TICON-4-datumoj</h1>
+  <p>Privata neoficiala prognozo ne tauga por navigaciaj celoj; bazo: harmona metodo.</p>
+  <p><a href="https://gist.github.com/AndreasKueck/a62016ed4c3efaa477691de06af8d794" target="_blank">Diversaj apoj kaj pli</a> |
+     <a href="#maro" id="maroJump" target="_self">Snapchat-lenso “Maro: sep horoj”</a> |
+     <a href="https://github.com/AndreasKueck/maro" target="_blank">GitHub-deponejo</a> |
+     <a href="https://grok.com/share/c2hhcmQtNA_400782cd-162d-42bf-93dc-dc6798a04b29" target="_blank">Grok-Tajdo</a></p>
+  <p>Por la jenaj lokoj ekzistas ret-apoj kaj Snapchat-lensoj surbaze de la
+     harmona prezento de neegalajhoj (germane: „harmonische Darstellung der Ungleichheiten“).
+     Koncerne germanajn lokojn prognozoj per ghi ordinare estas pli proksimaj
+     al oficialaj prognozoj kaj al la realo ol prognozoj per la harmona metodo.<br>
+     <span id="otherApps"></span></p>
+</header>
 
-  <form id="predictionForm" class="panel" novalidate>
-    <fieldset id="controls">
-      <section aria-labelledby="stationTitle">
-        <h2 id="stationTitle">Loko kaj harmonaj konstituantoj</h2>
+<form id="form" class="panel">
+<fieldset id="controls">
+  <h2>Loko kaj harmonaj konstituantoj</h2>
+  <p class="active" id="active" aria-live="polite"></p>
+  <p class="small">Por alia stacio enigu loknomon, ekzemple <b>Portsmouth</b>,
+     au kompletan <code>tide_gauge_name</code>. Poste elektu unu el la trovitaj
+     stacioj. Se ekzistas preferinda aparta ret-apo, ghia ligilo aperas unue.</p>
+  <p class="small note"><?= ticonRimarko ?></p>
+  <label for="stationQuery">Loko au tide_gauge_name</label>
+  <div class="actions">
+    <input id="stationQuery" type="search" placeholder="Ekz. Portsmouth"
+           maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <button id="search" type="button">Serchi</button>
+  </div>
+  <p id="stationStatus" role="status"></p>
+  <ul id="stationHits" hidden aria-label="Trovitaj stacioj kaj ret-apoj"></ul>
+  <details id="dataDetails">
+    <summary>Montri au redakti datumojn</summary>
+    <p class="small">Vi povas anstatauigi la tutan enhavon per datumoj de unu stacio.
+      Uzu amplitudojn en centimetroj kaj fazojn rilatantajn al UTK.
+      Se la kampo estas malplena, uzighas la TICON-4-datumoj de Bulonjo che Maro.</p>
+    <label for="povumo">TICON-4-datumoj au alternativaj datumoj</label>
+    <textarea id="povumo" rows="10" spellcheck="false" wrap="off"><?= defaultPovumo ?></textarea>
+    <label><input id="alternativa" type="checkbox">
+      La mane enigitaj datumoj devenas de alia fonto ol TICON-4.</label>
+  </details>
 
-        <div class="active" id="activeBox" aria-live="polite">
-          <strong id="activeStation"></strong>
-          <span id="activeSource"></span>
+  <h2>Dato kaj horo en UTK</h2>
+  <div class="grid">
+    <div>
+      <div class="calendar">
+        <div class="nav">
+          <button id="previous" type="button" aria-label="Antaua monato">‹</button>
+          <select id="month" aria-label="Monato"></select>
+          <select id="year" aria-label="Jaro"></select>
+          <button id="next" type="button" aria-label="Sekva monato">›</button>
         </div>
-
-        <p class="small">
-          Por alia stacio enigu loknomon, ekzemple
-          <b>Portsmouth</b>, au kompletan <code>tide_gauge_name</code>.
-          Poste elektu unu el la trovitaj stacioj.
-          Se por la enigita loko ekzistas aparta ret-apo surbaze de la
-          harmona prezento de neegalajhoj, ghia ligilo aperas unue,
-          kun la indiko “(preferinda)”.
-        </p>
-
-        <label for="stationQuery">Loko au tide_gauge_name</label>
-        <div class="actions">
-          <input type="search" id="stationQuery"
-                 placeholder="Ekz. Portsmouth"
-                 autocomplete="off" autocapitalize="none"
-                 spellcheck="false" enterkeyhint="search">
-          <button type="button" id="searchButton">Serchi</button>
-        </div>
-
-        <p id="stationStatus" role="status" aria-live="polite"></p>
-        <ul id="stationHits" aria-label="Trovitaj stacioj kaj ret-apoj" hidden></ul>
-
-        <details id="dataDetails">
-          <summary>Montri au redakti datumojn</summary>
-          <p class="small">
-            Vi povas ankau permane anstatauigi la tutan enhavon.
-            Uzu konstituantojn rilatantajn al UTK.
-            Se la kampo estas malplena, uzighas la defaulte uzataj
-            TICON-4-datumoj de Bulonjo che Maro.
-          </p>
-          <label for="povumo">TICON-4-datumoj au alternativaj datumoj</label>
-          <textarea id="povumo" name="povumo" rows="10"
-                    spellcheck="false" wrap="off"><?= defaultPovumo ?></textarea>
-        </details>
-      </section>
-
-      <section aria-labelledby="dateTitle">
-        <h2 id="dateTitle">Dato kaj horo en UTK</h2>
-        <div class="grid">
-          <div>
-            <div class="calendar" role="group" aria-label="Kalendaro en UTK">
-              <div class="nav">
-                <button type="button" id="previous" aria-label="Antaua monato">‹</button>
-                <select id="month" aria-label="Monato"></select>
-                <select id="year" aria-label="Jaro"></select>
-                <button type="button" id="next" aria-label="Sekva monato">›</button>
-              </div>
-              <div class="week" aria-hidden="true">
-                <span>Lu</span><span>Ma</span><span>Me</span><span>Jh</span>
-                <span>Ve</span><span>Sa</span><span>Di</span>
-              </div>
-              <div id="days" role="group" aria-label="Tagoj de la monato"></div>
-            </div>
-            <p id="selectedDate" aria-live="polite"></p>
-          </div>
-
-          <div>
-            <div class="time">
-              <div>
-                <label for="hour">Horo</label>
-                <select id="hour"></select>
-              </div>
-              <span>:</span>
-              <div>
-                <label for="minute">Minuto</label>
-                <select id="minute"></select>
-              </div>
-              <span>UTK</span>
-            </div>
-            <p><button type="button" id="now">Nuna dato kaj horo</button></p>
-            <p class="small note">
-              La komencaj valoroj devenas de la horlogho de via aparato.
-              La rezultoj aperos nur post premo de <b>Sendi</b>.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <div class="actions">
-        <button type="submit" class="primary" id="send">Sendi</button>
-        <button type="button" id="resetButton">Forvishi</button>
+        <div class="week" aria-hidden="true"><span>Lu</span><span>Ma</span><span>Me</span>
+          <span>Jh</span><span>Ve</span><span>Sa</span><span>Di</span></div>
+        <div id="days" role="group" aria-label="Tagoj de la monato"></div>
       </div>
-      <p class="small">
-        <b>Forvishi</b> restarigas la defaulte uzatajn datumojn de
-        Bulonjo che Maro kaj la nunajn daton kaj horon.
-      </p>
-    </fieldset>
+      <p id="selectedDate" aria-live="polite"></p>
+    </div>
+    <div>
+      <label for="hour">Horo</label> <select id="hour"></select> :
+      <label for="minute">Minuto</label> <select id="minute"></select> UTK
+      <p><button id="now" type="button">Nuna dato kaj horo</button></p>
+      <p class="small note">La komencaj valoroj devenas de la horlogho de via aparato.
+         La rezultoj aperos nur post premo de <b>Sendi</b>.</p>
+    </div>
+  </div>
+  <div class="actions"><button id="send" class="primary">Sendi</button>
+    <button id="reset" type="button">Forvishi</button></div>
+  <p class="small"><b>Forvishi</b> restarigas la datumojn de Bulonjo che Maro kaj
+    la nunajn daton kaj horon.</p>
+</fieldset>
+<p id="calcStatus" role="status"></p>
+<noscript>Por uzi la formularon, bonvolu aktivigi JavaScript.</noscript>
+</form>
 
-    <p id="calcStatus" role="status" aria-live="polite"></p>
-    <noscript>Por uzi la formularon, bonvolu aktivigi JavaScript.</noscript>
-  </form>
-
-  <section id="result" class="panel" aria-labelledby="resultTitle" hidden>
-    <h2 id="resultTitle">Rezultoj</h2>
-    <p id="resultStation" class="active"></p>
-    <section class="box" aria-labelledby="lensTitle">
-      <h3 id="lensTitle">Snapchat-lenso “Maro: sep horoj”</h3>
-      <label for="lensPlace">Loknomo por la lenso</label>
-      <input id="lensPlace" type="text" maxlength="200"
-             autocomplete="off" style="width:100%">
-      <p id="lensPlaceNote" class="small note"></p>
-      <div class="actions">
-        <button type="button" id="lensButton" class="primary" disabled>
-          Kopii kaj malfermi la lenson
-        </button>
-      </div>
-      <p id="lensStatus" role="status" aria-live="polite"></p>
-      <div id="lensManual" hidden>
-        <label for="lensText">Kompleta teksto por la lenso</label>
-        <textarea id="lensText" rows="5" readonly spellcheck="false"
-                  style="width:100%"></textarea>
-      </div>
-      <p id="lensLinkBox" hidden>
-        <a id="lensDirect"
-           href="https://www.snapchat.com/lens/33aa009364834fa48d113cd4aba5956c"
-           target="_blank" rel="noopener noreferrer">Malfermi la lenson en Snapchat</a>
-      </p>
-    </section>
-    <div id="levelBox">
-      <h3>Akvonivelo je la elektita horo</h3>
-      <p><span id="levelTime"></span>: <strong id="levelValue"></strong></p>
-    </div>
-    <div class="scroll">
-      <table id="eventsTable">
-        <thead><tr>
-          <th scope="col">Akvoniveloj</th>
-          <th scope="col">Dato kaj horo en UTK</th>
-          <th scope="col">Akvonivelo (m)</th>
-        </tr></thead>
-        <tbody id="events"></tbody>
-      </table>
-    </div>
-    <p id="noEvents" hidden>Neniuj maksimumoj au minimumoj por tiu tago.</p>
-    <p class="small">La tago ampleksas 00:00 ghis 23:59 UTK.</p>
-    <h3>Gravaj rimarkoj</h3>
-    <ul id="warnings"></ul>
-    <div id="curveBox" hidden>
-      <canvas id="waterCurve" width="900" height="340"
-              aria-label="Akvonivela kurbo"></canvas>
-      <p style="margin: 8px 0 0;">
-        <strong id="curveReading"></strong>
-      </p>
-      <p class="small note" style="margin: 2px 0 8px;">
-        Por legi la tempon kaj la akvonivelon, movu la musmontrilon
-        super la grafiko au tushu la deziratan lokon.
-      </p>
-      <p class="small">
-        La kurbo montras la dek du horojn antau kaj post la elektita
-        momento. Chiuj tempoj estas en UTK.
-      </p>
-    </div>
+<section id="result" class="panel" hidden>
+  <h2 id="resultTitle">Rezultoj</h2><p id="resultStation" class="active"></p>
+  <section class="box">
+    <h3>Snapchat-lenso “Maro: sep horoj”</h3>
+    <label for="lensPlace">Loknomo por la lenso</label><input id="lensPlace" maxlength="200">
+    <p id="lensNote" class="small note"></p>
+    <button id="copyLens" type="button" class="primary">Kopii kaj malfermi la lenson</button>
+    <p id="lensStatus" role="status"></p>
+    <div id="manual" hidden><label for="lensText">Kompleta teksto por la lenso</label>
+      <textarea id="lensText" rows="5" readonly></textarea></div>
+    <p id="lensLink" hidden><a id="lensDirect"
+      href="https://www.snapchat.com/lens/33aa009364834fa48d113cd4aba5956c"
+      target="_blank" rel="noopener noreferrer">Malfermi la lenson en Snapchat</a></p>
   </section>
+  <div id="levelBox"><h3>Akvonivelo je la elektita horo</h3><p id="level"></p></div>
+  <div class="scroll"><table id="eventsTable">
+    <thead><tr><th>Akvoniveloj</th><th>Dato kaj horo en UTK</th><th>Akvonivelo (m)</th></tr></thead>
+    <tbody id="events"></tbody></table></div>
+  <p id="noEvents" hidden>Neniuj maksimumoj au minimumoj por tiu tago.</p>
+  <p class="small">La tago ampleksas 00:00 ghis 23:59 UTK.</p>
+  <h3>Gravaj rimarkoj</h3><ul id="warnings"></ul>
+  <div id="curveBox" hidden><canvas id="curve" width="900" height="340" aria-label="Akvonivela kurbo"></canvas>
+    <p><strong id="reading"></strong></p>
+    <p class="small">Por legi la tempon kaj la akvonivelon, movu la musmontrilon
+      super la grafiko au tushu la deziratan lokon. La kurbo montras la dek du
+      horojn antau kaj post la elektita momento en UTK.</p></div>
+</section>
 
-  <section class="panel">
-    <h2>Klarigoj kaj pliaj ebloj</h2>
-
-    <details>
-      <summary>Fonto de la elektitaj datumoj</summary>
-      <p>
-        La komencaj datumoj de Bulonjo che Maro
-        (<code>boulogne_sur_mer-111-fra-refmar</code>) devenas de
-        <a href="https://doi.org/10.17882/109129" target="_blank">TICON-4</a>.
-        La loksercho uzas la staciajn JSON-dosierojn de
-        <a href="https://github.com/openwatersio/slackwater-database/tree/main/data/ticon"
-           target="_blank">Open Waters</a>.
-        La nombro kaj valoroj de la konstituantoj povas diferenci de
-        tiuj en la originala TICON-4-datumbazo.
-      </p>
-      <p>
-        Hart-Davis Michael, Dettmering Denise, Seitz Florian (2025).
-        TICON-4: TIdal CONstants based on GESLA-4 sea-level records.
-        SEANOE. <a href="https://doi.org/10.17882/109129"
-                   target="_blank">DOI: 10.17882/109129</a>.
-      </p>
-      <p>
-        Por uzi aliajn datumojn,
-        malfermu <b>Montri au redakti datumojn</b>.
-      </p>
-    </details>
-
-    <details>
-      <summary>Tempo, referenca nivelo kaj limigoj</summary>
-      <p>
-        La enigitaj kaj montrataj tempoj estas en UTK.
-        La referenca aldono estas 0 m. La akvoniveloj rilatas al la
-        loka meza akvonivelo.
-      </p>
-      <p>
-        Elektebla intervalo: de 1900-03-01 ghis 2100-02-28.
-        Tiu teknika limo ne garantias precizecon.
-        Kontrolu la fonton kaj komparu kun fidinda prognozo.
-      </p>
-    </details>
-
-    <details id="mapoj">
-      <summary>Mapo kaj alternativaj harmonaj konstituantoj</summary>
-      <p>
-        Por trovi stacion geografie, uzu la
-        <a href="https://openadb.dgfi.tum.de/en/ocean-tides/map/"
-           target="_blank">interagan mapon</a> (<code>https://openadb.dgfi.tum.de/en/ocean-tides/map/</code>).
-        Poste enigu la loknomon au la <code>tide_gauge_name</code>
-        en la serchkampon de la formularo.
-      </p>
-      <p>
-        Pri
-        <a href="https://eo.wikipedia.org/wiki/Ponto_de_Londono"
-           target="_blank"><b>Ponto de Londono</b></a>
-        kurioze ne estas datumoj en TICON-4. Tial jen
-        <a href="https://andreaskueck.github.io/tc4a/ponto_de_londono/index.html"
-           target="_blank">dosiero kun alternativaj harmonaj konstituantoj</a>;
-        fonto: „Gezeitentafeln für das Jahr 1948“, eldonita de
-        Deutsches Hydrographisches Institut Hamburg, Hamburg, 1948,
-        pagho 168. „Alternativaj“ do chi-kuntekste mesaghas:
-        „entute iuj“.
-      </p>
-
-      <p id="capeDor">
-        Por <b>Cape d'Or</b>
-        <a href="https://github.com/openwatersio/tide-database/issues/93"
-           target="_blank">la amplitudo de unu konstituanto lau la
-           TICON-4-datumoj estas eksterordinare granda</a>.
-        Tial jen
-        <a id="capeDorApp"
-           href="https://script.google.com/a/~/macros/s/AKfycbwLg10h9pXC95lafWaZ0Z0hTJJ1rwtbXZUxCjPaH-pZIZ4-FBzaMgcHWz1mNVm-8ZkDsw/exec"
-           target="_blank">ret-apo por Cape d'Or</a>
-        surbaze de la harmona prezento de neegalajhoj.
-      </p>
-    </details>
-
-    <details id="csvspektilo">
-      <summary>CSV-spektilo por la originala TICON-4-datumbazo</summary>
-      <p>
-        La CSV-spektilo estas aparta ret-apo montranta la
-        <a href="https://www.seanoe.org/data/00980/109129/"
-           target="_blank">originalajn TICON-4-datumojn</a>.
-        <a id="csvLink"
-           href="https://script.google.com/a/~/macros/s/AKfycbweipvgiDOFo4SLTiY4eIKvNGP47MDaGZjMWhZWZArsRPscRsH5jdqqTxjdMq6KJu4U9w/exec"
-           target="_blank">Malfermi la CSV-spektilon en aparta pagho</a> (<code>https://script.google.com/a/~/macros/s/AKfycbweipvgiDOFo4SLTiY4eIKvNGP47MDaGZjMWhZWZArsRPscRsH5jdqqTxjdMq6KJu4U9w/exec</code>).
-      </p>
-      <p class="small">
-        En la originalaj TICON-4-datumoj atentu la problemojn de
-        temporeferenco por nomoj finighantaj per <code>deu-wsv</code>
-        au <code>nld-rws</code> kaj por
-        <code>hong_kong-329-hkg-uhslc</code>,
-        <code>hong_kong-329a-hkg-uhslc_rq</code> kaj
-        <code>hong_kong-329b-hkg-uhslc_rq</code>.
-        Uzu taugan alternativon. Anstatau
-        <code>mazatlan_flotador-16-mex-unam</code> uzu
-        <code>mazatlan-673-mex-unam_hist</code>.
-      </p>
-      <p class="small">
-        Krome: Al la respektiva loka horo rilatas la harmonaj konstituantoj de tiuj lokoj,
-        kies <code>tide_gauge_name</code> estas menciita en
-        <a href="https://github.com/openwatersio/slackwater-database/issues/444"
-           target="_blank">tiu retpagho</a>.
-      </p>
-      <p class="small">
-        Por <b>Cape d'Or</b> oni povas uzi ankau
-        <a href="https://script.google.com/a/~/macros/s/AKfycbwLg10h9pXC95lafWaZ0Z0hTJJ1rwtbXZUxCjPaH-pZIZ4-FBzaMgcHWz1mNVm-8ZkDsw/exec"
-           target="_blank">la apartan ret-apon por Cape d'Or</a>
-        surbaze de la harmona prezento de neegalajhoj.
-      </p>
-      <iframe id="csvFrame" title="CSV-spektilo"></iframe>
-    </details>
-
-    <details id="maro">
-      <summary>Harmonaj konstituantoj, Doodson-numeroj kaj Snapchat-lenso</summary>
-      <div id="triContent"></div>
-    </details>
-
-    <details id="examples">
-      <summary>Ekzemplaj lokoj</summary>
-      <div id="duContent" class="scroll"></div>
-    </details>
-
-    <details id="sources">
-      <summary>Fontoj de datumoj kaj jura avizo</summary>
-      <div id="kvinContent"></div>
-    </details>
-  </section>
-
-  <footer>
-    <a href="https://jhau.de/privateco.html" target="_blank">Privateco</a>
-  </footer>
+<section class="panel">
+  <h2>Klarigoj kaj pliaj ebloj</h2>
+  <details><summary>Fonto de la elektitaj datumoj</summary>
+    <p>La komencaj datumoj de Bulonjo che Maro kaj la datumoj shargitaj per
+       la stacia sercho devenas de <a href="https://doi.org/10.17882/109129"
+       target="_blank">TICON-4 (SEANOE)</a>. Por uzi aliajn datumojn,
+       malfermu <b>Montri au redakti datumojn</b>.</p></details>
+  <details><summary>Tempo, referenca nivelo kaj limigoj</summary>
+    <p>La enigitaj kaj montrataj tempoj estas en UTK. La referenca aldono estas
+       0 m. La akvoniveloj rilatas al la loka meza akvonivelo.</p>
+    <p>Elektebla intervalo: de <?= minDate ?> ghis <?= maxDate ?>. Tiu teknika
+       limo ne garantias precizecon. Komparu kun fidinda prognozo.</p></details>
+  <details id="mapoj"><summary>Mapo kaj alternativaj harmonaj konstituantoj</summary>
+    <p>Por trovi stacion geografie, uzu la
+       <a href="https://openadb.dgfi.tum.de/en/ocean-tides/map/" target="_blank">interagan mapon</a>.
+       Poste enigu la loknomon au la <code>tide_gauge_name</code> en la serchkampon.</p>
+    <p>Por la <a href="https://eo.wikipedia.org/wiki/Ponto_de_Londono" target="_blank">Ponto de Londono</a>
+       uzu la <a href="https://andreaskueck.github.io/tc4a/ponto_de_londono/index.html" target="_blank">alternativajn
+       konstituantojn</a> el „Gezeitentafeln für das Jahr 1948“, Deutsches Hydrographisches
+       Institut, Hamburg, 1948, pagho 168.</p>
+    <p id="capeDor">Por <b>Cape d'Or</b> ekzistas
+       <a id="capeDorApp" href="https://script.google.com/a/~/macros/s/AKfycbwLg10h9pXC95lafWaZ0Z0hTJJ1rwtbXZUxCjPaH-pZIZ4-FBzaMgcHWz1mNVm-8ZkDsw/exec"
+       target="_blank">aparta ret-apo</a> surbaze de la harmona prezento de neegalajhoj.</p>
+  </details>
+  <details id="csvspektilo"><summary>CSV-spektilo por la originala TICON-4-datumbazo</summary>
+    <p><a id="csvLink" href="https://script.google.com/a/~/macros/s/AKfycbweipvgiDOFo4SLTiY4eIKvNGP47MDaGZjMWhZWZArsRPscRsH5jdqqTxjdMq6KJu4U9w/exec"
+       target="_blank">Malfermi la CSV-spektilon en aparta pagho</a>.</p>
+    <p class="small">Atentu la temporeferencon de nomoj finighantaj per
+       <code>deu-wsv</code> au <code>nld-rws</code> kaj de la stacioj
+       <code>hong_kong-329-hkg-uhslc_fd</code>, <code>hong_kong-329a-hkg-uhslc_rq</code>
+       kaj <code>hong_kong-329b-hkg-uhslc_rq</code>. Uzu taugan alternativon.
+       Anstatau <code>mazatlan_flotador-16-mex-unam</code> uzu
+       <code>mazatlan-673-mex-unam_hist</code>.</p>
+    <iframe id="csvFrame" title="CSV-spektilo"></iframe>
+  </details>
+  <details id="maro"><summary>Harmonaj konstituantoj, Doodson-numeroj kaj Snapchat-lenso</summary><div id="tri"></div></details>
+  <details id="examples"><summary>Ekzemplaj lokoj</summary><div id="du" class="scroll"></div></details>
+  <details id="sources"><summary>Fontoj de datumoj kaj jura avizo</summary><div id="kvin"></div></details>
+</section>
+<footer><a href="https://jhau.de/privateco.html" target="_blank">Privateco</a></footer>
 </main>
 
 <script>
 'use strict';
-
-const el = id => document.getElementById(id);
-const MIN_DATE = '<?= minDate ?>';
-const MAX_DATE = '<?= maxDate ?>';
-const MIN_YEAR = Number(MIN_DATE.slice(0, 4));
-const MAX_YEAR = Number(MAX_DATE.slice(0, 4));
-const DEFAULT_TEXT = el('povumo').defaultValue;
-const DEFAULT_NAME = 'boulogne_sur_mer-111-fra-refmar';
-
-const MONTHS = [
-  'Januaro', 'Februaro', 'Marto', 'Aprilo', 'Majo', 'Junio',
-  'Julio', 'Augusto', 'Septembro', 'Oktobro', 'Novembro', 'Decembro'
-];
-
-// Wird in setupOtherApps() aus den vorhandenen Ortslinks befüllt.
-const preferredApps = new Map();
-
-let selectedDate = '';
-let viewYear;
-let viewMonth;
-let busy = false;
-let activeName = '';
-let activeSource = '';
-
-function pad(n) { return String(n).padStart(2, '0'); }
-
-function message(id, text, error = false) {
-  const node = el(id);
-  node.textContent = text;
-  node.classList.toggle('error', error);
-}
-
-function errorText(err) {
-  return err && err.message ? err.message : String(err || 'Nekonata eraro.');
-}
-
-function setBusy(value) {
-  busy = value;
-  el('controls').disabled = value;
-  el('predictionForm').setAttribute('aria-busy', String(value));
-}
-
-function clearResults() {
-  clearLens();
-  el('result').hidden = true;
-  el('curveBox').hidden = true;
-  message('calcStatus', '');
-}
-
-function clearHits() {
-  el('stationHits').replaceChildren();
-  el('stationHits').hidden = true;
-}
-
-function setActive(name, source, url) {
-  activeName = name;
-  activeSource = source;
-  el('activeStation').textContent = name;
-  const node = el('activeSource');
-  node.replaceChildren();
-
-  if (source) {
-    node.append(document.createTextNode(' · Fonto: '));
-    if (url) {
-      const a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = source;
-      node.append(a);
-    } else {
-      node.append(document.createTextNode(source));
-    }
-  }
-}
-
-function setDefaultLabel() {
-  setActive('Elektita stacio: ' + DEFAULT_NAME,
-            'TICON-4', 'https://doi.org/10.17882/109129');
-}
-
-function appPlaceKey(text) {
-  const key = text.trim().toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[.'’\s_-]+/g, '');
-
-  switch (key) {
-    case 'hamburg':
-    case 'pauli':
-    case 'stpauli':
-    case 'sanktpauli':
-    case 'stpaulitgstpdeucmems':
-      return 'hamburgo';
-    default:
-      return key;
-  }
-}
-
-function addPreferredHit(list, app) {
-  const li = document.createElement('li');
-  li.className = 'preferred-hit';
-
-  const link = document.createElement('a');
-  link.href = app.url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.textContent = app.name + ': akvoniveloj';
-
-  // Der Zusatz ist absichtlich kein Bestandteil des Links.
-  li.append(link, ' (preferinda)');
-  list.prepend(li);
-  list.hidden = false;
-}
-
-function searchStations() {
-  if (busy) return;
-
-  const query = el('stationQuery').value.trim();
-  clearHits();
-
-  if (query.length < 2) {
-    message('stationStatus', 'Bonvolu enigi almenau du signojn.', true);
-    el('stationQuery').focus();
-    return;
-  }
-
-  const list = el('stationHits');
-  const preferred = preferredApps.get(appPlaceKey(query));
-
-  // Die Orts-App ist unabhängig vom Stationskatalog verfügbar.
-  if (preferred) addPreferredHit(list, preferred);
-
-  setBusy(true);
-  message('stationStatus', 'Serchado de stacioj…');
-
-  google.script.run
-    .withSuccessHandler(result => {
-      setBusy(false);
-
-      if (!result || !Array.isArray(result.nomoj) || !result.nomoj.length) {
-        if (preferred) {
-          message('stationStatus',
-            'Neniu stacio trovita en la katalogo. Vi povas malfermi la preferindan ret-apon.');
-          list.querySelector('a').focus();
-        } else {
-          message('stationStatus',
-            'Neniu stacio trovita. La aktivaj datumoj restas senshanghaj.');
-          el('stationQuery').focus();
-        }
-        return;
-      }
-
-      result.nomoj.forEach(name => {
-        const li = document.createElement('li');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = name;
-        button.addEventListener('click', () => loadStation(name));
-        li.append(button);
-        list.append(li);
-      });
-
-      list.hidden = false;
-      let text = 'Trovitaj stacioj: ' + result.nombro + '. ';
-      if (result.nombro > result.nomoj.length) {
-        text += 'Montrataj: ' + result.nomoj.length +
-          '. Por aliaj trafoj precizigu la serchon. ';
-      }
-      text += preferred
-        ? 'Malfermu la preferindan ret-apon au elektu stacion.'
-        : 'Elektu la deziratan stacion.';
-      message('stationStatus', text);
-      list.querySelector('a, button').focus();
-    })
-    .withFailureHandler(err => {
-      setBusy(false);
-      message('stationStatus',
-        errorText(err) + ' La aktivaj datumoj restas senshanghaj.', true);
-      el('stationQuery').focus();
-    })
-    .serchiStaciojn(query);
-}
-
-function loadStation(name) {
-  if (busy) return;
-  setBusy(true);
-  message('stationStatus', 'Shargado: ' + name + '…');
-
-  google.script.run
-    .withSuccessHandler(station => {
-      setBusy(false);
-
-      if (!station || typeof station.teksto !== 'string' ||
-          !station.teksto.trim()) {
-        message('stationStatus',
-          'Neniuj uzeblaj datumoj. La aktivaj datumoj restas senshanghaj.',
-          true);
-        return;
-      }
-
-      // Einziger Punkt, an dem die Suche das Datenfeld überschreibt.
-      el('povumo').value = station.teksto;
-      clearResults();
-      setActive('Elektita stacio: ' + station.nomo,
-                'Open Waters', station.fonto);
-
-      el('stationQuery').value = station.nomo;
-      clearHits();
-      message(
-        'stationStatus',
-        'Shargitaj konstituantoj: ' + station.nombro +
-        '. Por kalkuli, premu Sendi. Jen detala priskribo ('
-      );
-
-      const status = el('stationStatus');
-
-      function statusLink(text, url) {
-        const a = document.createElement('a');
-        a.textContent = text;
-        a.href = url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        return a;
-      }
-
-      status.append(
-        statusLink(
-          'originale angla',
-          'https://github.com/openwatersio/slackwater-database#modifications-to-source-data'
-        ),
-        ' / ',
-        statusLink(
-          'tradukita Esperanten',
-          'https://grok.com/share/c2hhcmQtNA_7175cdc6-2819-469d-a69a-a97658956773'
-        ),
-        '), kiel la konstituantoj de Open Waters estas modifitaj al tiuj de TICON-4.'
-      );
-
-      el('send').focus();
-    })
-    .withFailureHandler(err => {
-      setBusy(false);
-      message('stationStatus',
-        errorText(err) + ' La aktivaj datumoj restas senshanghaj.', true);
-    })
-    .shargiStacion(name);
-}
-
-function addOption(id, value, label) {
-  el(id).add(new Option(label, String(value)));
-}
-
-function setupCalendar() {
-  MONTHS.forEach((m, i) => addOption('month', i, m));
-  for (let y = MIN_YEAR; y <= MAX_YEAR; y++) addOption('year', y, y);
-  for (let h = 0; h < 24; h++) addOption('hour', pad(h), pad(h));
-  for (let m = 0; m < 60; m++) addOption('minute', pad(m), pad(m));
-}
-
-function dateText(y, m, d) {
-  return y + '-' + pad(m + 1) + '-' + pad(d);
-}
-
-function validMonth(y, m) {
-  const first = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
-  const last = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
-  return first <= MAX_DATE && last >= MIN_DATE;
-}
-
-function renderCalendar() {
-  el('month').value = String(viewMonth);
-  el('year').value = String(viewYear);
-
-  Array.from(el('month').options).forEach(o => {
-    o.disabled = !validMonth(viewYear, Number(o.value));
-  });
-
-  el('previous').disabled = !validMonth(viewYear, viewMonth - 1);
-  el('next').disabled = !validMonth(viewYear, viewMonth + 1);
-  el('selectedDate').textContent = 'Elektita dato: ' + selectedDate + ' UTK';
-
-  const days = el('days');
-  days.replaceChildren();
-  const first = new Date(Date.UTC(viewYear, viewMonth, 1));
-  const offset = (first.getUTCDay() + 6) % 7;
-  const count = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
-  const today = new Date().toISOString().slice(0, 10);
-
-  for (let i = 0; i < offset; i++) days.append(document.createElement('span'));
-
-  for (let d = 1; d <= count; d++) {
-    const date = dateText(viewYear, viewMonth, d);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = String(d);
-    button.disabled = date < MIN_DATE || date > MAX_DATE;
-    button.setAttribute('aria-label', d + ' ' + MONTHS[viewMonth] + ' ' + viewYear);
-    button.setAttribute('aria-pressed', String(date === selectedDate));
-
-    if (date === today) {
-      button.classList.add('today');
-      button.setAttribute('aria-current', 'date');
-    }
-    if (date === selectedDate) button.classList.add('selected');
-
-    button.addEventListener('click', () => {
-      selectedDate = date;
-      clearResults();
-      renderCalendar();
-      el('days').querySelector('.selected').focus();
-    });
-    days.append(button);
-  }
-}
-
-function useNow() {
-  const d = new Date();
-  const date = d.toISOString().slice(0, 10);
-  if (date < MIN_DATE || date > MAX_DATE) {
-    message('calcStatus', 'La nuna dato estas ekster la elektebla intervalo.', true);
-    return;
-  }
-  selectedDate = date;
-  viewYear = d.getUTCFullYear();
-  viewMonth = d.getUTCMonth();
-  el('hour').value = pad(d.getUTCHours());
-  el('minute').value = pad(d.getUTCMinutes());
-  clearResults();
-  renderCalendar();
-}
-
-function moveMonth(delta) {
-  const d = new Date(Date.UTC(viewYear, viewMonth + delta, 1));
-  if (!validMonth(d.getUTCFullYear(), d.getUTCMonth())) return;
-  viewYear = d.getUTCFullYear();
-  viewMonth = d.getUTCMonth();
-  renderCalendar();
-}
-
-function changeView() {
-  viewYear = Number(el('year').value);
-  viewMonth = Number(el('month').value);
-  if (!validMonth(viewYear, viewMonth)) {
-    viewMonth = viewYear === MIN_YEAR
-      ? Number(MIN_DATE.slice(5, 7)) - 1
-      : Number(MAX_DATE.slice(5, 7)) - 1;
-  }
-  renderCalendar();
-}
-
-function resetForm() {
-  el('povumo').value = DEFAULT_TEXT;
-  el('stationQuery').value = '';
-  el('dataDetails').open = false;
-  clearHits();
-  message('stationStatus', '');
-  setDefaultLabel();
-  useNow();
-}
-
-function renderResult(r) {
-  el('resultTitle').textContent = 'Rezultoj por ' + r.dato;
-  el('resultStation').textContent = activeName +
-    (activeSource ? ' · Fonto: ' + activeSource : '');
-
-  el('levelBox').hidden = r.nivelo == null;
-  el('levelTime').textContent = r.dato + ' ' + r.horo + ' UTK';
-  el('levelValue').textContent = r.nivelo == null ? '' : r.nivelo + ' ' + r.unuo;
-
-  const body = el('events');
-  body.replaceChildren();
-  r.eventoj.forEach(evento => {
-    const tr = document.createElement('tr');
-    [evento.speco, evento.tempo, evento.nivelo].forEach(value => {
-      const td = document.createElement('td');
-      td.textContent = value;
-      tr.append(td);
-    });
-    body.append(tr);
-  });
-  el('noEvents').hidden = r.eventoj.length !== 0;
-
-  const warnings = el('warnings');
-  warnings.replaceChildren();
-  r.avertoj.forEach(text => {
-    const li = document.createElement('li');
-    li.textContent = text;
-
-    if (text.endsWith('La apo ne faras automatan horzonan korekton.')) {
-      const code = document.createElement('code');
-      code.textContent = 'tide_gauge_name';
-
-      const link = document.createElement('a');
-      link.href = 'https://github.com/openwatersio/slackwater-database/issues/444';
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'tiu retpagho';
-
-      li.append(
-        ' Nepre povas temi pri loka horo okaze de loko, kies ',
-        code,
-        ' estas unu el la lokoj en Usono menciitaj en unu el la listoj donitaj en ',
-        link,
-        '.'
-      );
-    }
-    warnings.append(li);
-  });
-
-  showLens(r.lenso);
-  el('result').hidden = false;
-}
-
-function drawWaterCurve(data) {
-  const box = el('curveBox');
-  box.hidden = true;
-  if (!data || !data.points || data.points.length < 2) return;
-
-  const p = data.points;
-  const canvas = el('waterCurve');
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
-  const left = 65, right = 20, top = 25, bottom = 45;
-
-  let lo = Math.min(...p.map(v => v.h));
-  let hi = Math.max(...p.map(v => v.h));
-  const margin = hi === lo ? .5 : (hi - lo) * .08;
-  lo -= margin;
-  hi += margin;
-
-  const t0 = p[0].t, t1 = p[p.length - 1].t;
-  const x = t => left + (t - t0) / (t1 - t0) * (w - left - right);
-  const y = value => top + (hi - value) / (hi - lo) * (h - top - bottom);
-
-  ctx.clearRect(0, 0, w, h);
-  ctx.font = '14px sans-serif';
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 5; i++) {
-    const v = lo + i * (hi - lo) / 5;
-    const yy = y(v);
-    ctx.strokeStyle = '#d6dce0';
-    ctx.beginPath();
-    ctx.moveTo(left, yy);
-    ctx.lineTo(w - right, yy);
-    ctx.stroke();
-    ctx.fillStyle = '#333';
-    ctx.fillText(v.toFixed(1).replace('.', ',') + ' m', 4, yy + 4);
-  }
-
-  ctx.strokeStyle = '#527082';
-  ctx.beginPath();
-  ctx.moveTo(left, top);
-  ctx.lineTo(left, h - bottom);
-  ctx.lineTo(w - right, h - bottom);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#1565c0';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  p.forEach((point, i) => {
-    if (i === 0) ctx.moveTo(x(point.t), y(point.h));
-    else ctx.lineTo(x(point.t), y(point.h));
-  });
-  ctx.stroke();
-
-  ctx.fillStyle = '#172b3a';
-  ctx.fillText('Akvonivelo (m) · Tempo en UTK', left, 16);
-  ctx.fillText(data.startLabel, left, h - 12);
-  ctx.fillText(data.endLabel, w - right - ctx.measureText(data.endLabel).width, h - 12);
-  box.hidden = false;
-  canvas.dispatchEvent(new CustomEvent('kurboPreta', { detail: { p, left, right, w } }));
-}
-
-// Der Export gehört nur zum aktuell sichtbaren Berechnungsergebnis.
-let lensBase = '';
-let lensGeneration = 0;
-
-function resetLensFeedback() {
-  ++lensGeneration;
-  el('lensText').value = '';
-  el('lensManual').hidden = true;
-  el('lensLinkBox').hidden = true;
-  message('lensStatus', '');
-  el('lensButton').disabled = !lensBase || !el('lensPlace').value.trim();
-}
-
-function clearLens() {
-  lensBase = '';
-  el('lensPlace').value = '';
-  el('lensPlaceNote').textContent = '';
-  resetLensFeedback();
-}
-
-function showLens(data) {
-  clearLens();
-  if (!data || !data.bazo) return;
-  lensBase = data.bazo;
-  el('lensPlace').value = data.loko || '';
-  el('lensPlaceNote').textContent = data.rimarko || '';
-  resetLensFeedback();
-}
-
-function selectLensText(text) {
-  const box = el('lensText');
-  el('lensManual').hidden = false;
-  box.value = text;
-  box.focus();
-  box.select();
-  box.setSelectionRange(0, box.value.length);
-}
-
-function copiedLens(version, openLink) {
-  if (version !== lensGeneration) return;
-  el('lensManual').hidden = true;
-  el('lensLinkBox').hidden = false;
-  el('lensButton').disabled = false;
-  message('lensStatus',
-    'Kopiite. Algluu la tekston en la lenson. Se ghi ne malfermighis, uzu la ligilon.');
-  if (openLink) el('lensDirect').click();
-}
-
-function manualLens(version, text) {
-  if (version !== lensGeneration) return;
-  selectLensText(text);
-  el('lensLinkBox').hidden = false;
-  el('lensButton').disabled = false;
-  message('lensStatus',
-    'La retumilo ne permesis automatan kopiadon. Kopiu la markitan tekston ' +
-    'kaj poste premu “Malfermi la lenson en Snapchat”.', true);
-}
-
-function copyAndOpenLens() {
-  const place = el('lensPlace').value.trim().replace(/\s+/g, ' ');
-  if (!lensBase || !place) return;
-
-  const version = ++lensGeneration;
-  const text = lensBase + ' ' + place;
-  el('lensButton').disabled = true;
-
-  // Im Apps-Script-Iframe ist navigator.clipboard häufig gesperrt.
-  // Zuerst synchron innerhalb des echten Nutzerklicks kopieren.
-  selectLensText(text);
-  let copied = false;
-  try { copied = document.execCommand('copy'); } catch (_) {}
-  if (copied) {
-    copiedLens(version, true);
-    return;
-  }
-
-  // Bei Bedarf bleibt der echte HTTPS-Link für einen zweiten Klick sichtbar.
-  try {
-    if (!navigator.clipboard || !navigator.clipboard.writeText) {
-      manualLens(version, text);
-      return;
-    }
-    navigator.clipboard.writeText(text).then(
-      () => copiedLens(version, true),
-      () => manualLens(version, text)
-    );
-  } catch (_) {
-    manualLens(version, text);
-  }
-}
-
-el('lensPlace').addEventListener('input', resetLensFeedback);
-el('lensButton').addEventListener('click', copyAndOpenLens);
-
-function calculate() {
-  if (busy) return;
-  if (!selectedDate || selectedDate < MIN_DATE || selectedDate > MAX_DATE) {
-    message('calcStatus', 'Bonvolu elekti validan daton.', true);
-    return;
-  }
-
-  const input = {
-    sendoloko: selectedDate.replace(/-/g, '') +
-      el('hour').value + el('minute').value,
-    povumo: el('povumo').value
-  };
-
-  clearResults();
-  setBusy(true);
-  message('calcStatus', 'Kalkulado… Bonvolu atendi.');
-
-  google.script.run
-    .withFailureHandler(err => {
-      setBusy(false);
-      message('calcStatus', errorText(err), true);
-    })
-    .withSuccessHandler(r => {
-      try {
-        renderResult(r);
-      } catch (err) {
-        setBusy(false);
-        message('calcStatus', 'Ne eblis montri la rezultojn: ' + errorText(err), true);
-        return;
-      }
-
-      message('calcStatus', 'La teksta kalkulo estas finita. Desegnado de la kurbo…');
-      google.script.run
-        .withFailureHandler(err => {
-          setBusy(false);
-          message('calcStatus',
-            'La teksta rezulto estas preta, sed ne eblis ricevi la kurbon: ' +
-            errorText(err), true);
-        })
-        .withSuccessHandler(curve => {
-          setBusy(false);
-          try {
-            drawWaterCurve(curve);
-            message('calcStatus', 'La kalkulo estas finita.');
-          } catch (err) {
-            el('curveBox').hidden = true;
-            message('calcStatus',
-              'La teksta rezulto estas preta, sed ne eblis montri la kurbon.', true);
-          }
-        })
-        .getCurve(input);
-    })
-    .addLink(input);
-}
-
-/*
- * Eigene HTML-Teildateien erst beim ersten Öffnen laden.
- */
-function lazyInfo(detailsId, contentId, callServer) {
-  let loaded = false;
-  let loading = false;
-  el(detailsId).addEventListener('toggle', () => {
-    if (!el(detailsId).open || loaded || loading) return;
-    loading = true;
-    const node = el(contentId);
-    node.textContent = 'Shargado…';
-    const runner = google.script.run
-      .withSuccessHandler(html => {
-        // HTML kommt aus der eigenen statischen Projektdatei.
-        node.innerHTML = html;
-        loaded = true;
-        loading = false;
-      })
-      .withFailureHandler(err => {
-        node.textContent = errorText(err);
-        loading = false;
-      });
-    callServer(runner);
+const $=id=>document.getElementById(id);
+const MIN='<?= minDate ?>', MAX='<?= maxDate ?>';
+const DEF=$('povumo').defaultValue, NAME='boulogne_sur_mer-111-fra-refmar';
+const DOI='https://doi.org/10.17882/109129';
+const MONTHS='Januaro Februaro Marto Aprilo Majo Junio Julio Augusto Septembro Oktobro Novembro Decembro'.split(' ');
+const preferred=new Map();
+let busy=false, date='', year, month, lens='', generation=0, plot=null;
+const pad=n=>String(n).padStart(2,'0');
+function msg(id,text,bad=false){$(id).textContent=text;$(id).classList.toggle('error',bad);}
+function err(e){return e && e.message || String(e);}
+function lock(b){busy=b;$('controls').disabled=b;$('form').setAttribute('aria-busy',String(b));}
+function rpc(name,...args){
+  return new Promise((resolve,reject)=>{
+    const runner=google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+    runner[name](...args);
   });
 }
-
-function setupOtherApps() {
-  const apps = [
+function link(text,url){
+  const a=document.createElement('a');a.textContent=text;a.href=url;
+  a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function active(name,url){
+  $('active').replaceChildren(document.createTextNode(name));
+  if(url)$('active').append(' · Fonto: ',link('TICON-4 (SEANOE)',url));
+}
+function defaultLabel(){active('Elektita stacio: '+NAME,DOI);}
+function clearHits(){$('stationHits').replaceChildren();$('stationHits').hidden=true;}
+function lensFeedback(){
+  generation++;$('manual').hidden=true;$('lensLink').hidden=true;
+  $('lensText').value='';msg('lensStatus','');
+  $('copyLens').disabled=!lens || !$('lensPlace').value.trim();
+}
+function clearResults(){
+  lens='';plot=null;lensFeedback();$('result').hidden=true;$('curveBox').hidden=true;
+  msg('calcStatus','');
+}
+function placeKey(s){
+  const k=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.'’\s_-]+/g,'');
+  return ['hamburg','pauli','stpauli','sanktpauli','stpaulitgstpdeucmems'].includes(k)?'hamburgo':k;
+}
+function setupApps(){
+  const apps=[
     ['Belum','AKfycbwYKQYvG8XhRLoWLwzaNUlmbmF5rltLOVySPOghF-7qDxIlBSGbF0tslFoAxot-hc0e'],
     ['Bremen','AKfycbwMCbCHyS0efZdNoQ1ThOqyEEOjQ27PporNrxoED3J3N0PLXnG5o0WJ3f8TvFWVzNq_bw'],
     ['Bremerhaven','AKfycbwhrCptnMjEJhwO5PraT78B_md-0yBp_uEHWluGCF5x39fTHk8cdiK74j1lufHLa1sc'],
@@ -1159,144 +248,203 @@ function setupOtherApps() {
     ['Rechtenfleth','AKfycbw1p6S3LyNaRTIcSu4myv3SP-ZzSX302erglMDh8R9wwq1ZRAHCwJ8Nb9q5t-Isl0aX'],
     ['Wilhelmshaven','AKfycbzAR1q8kD4qGaxGNSrn7D_kSkEik7XbE9Dy8Msd0a9DZZAi5XT6vH4JBXZ7ar432AIbdg']
   ];
-
-  apps.forEach(([name, id], i) => {
-    if (i) el('otherApps').append(document.createTextNode(' | '));
-
-    const a = document.createElement('a');
-    a.textContent = name;
-    a.href = 'https://script.google.com/a/~/macros/s/' + id + '/exec';
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    el('otherApps').append(a);
-
-    preferredApps.set(appPlaceKey(name), { name, url: a.href });
+  apps.forEach(([name,id],i)=>{
+    const a=link(name,'https://script.google.com/a/~/macros/s/'+id+'/exec');
+    if(i)$('otherApps').append(' | ');$('otherApps').append(a);
+    preferred.set(placeKey(name),[name,a.href]);
   });
-
-  // Cape d'Or hat seinen eigenen Erläuterungsabschnitt. Dessen URL
-  // verwenden, ohne die Ortsliste im Kopfbereich zu verändern.
-  const capeName = "Cape d'Or";
-  preferredApps.set(appPlaceKey(capeName), {
-    name: capeName,
-    url: el('capeDorApp').href
+  preferred.set(placeKey("Cape d'Or"),["Cape d'Or",$('capeDorApp').href]);
+}
+async function search(){
+  if(busy)return;
+  const q=$('stationQuery').value.trim();clearHits();
+  if(q.length<2){msg('stationStatus','Bonvolu enigi almenau du signojn.',true);return;}
+  const list=$('stationHits'),app=preferred.get(placeKey(q));
+  if(app){
+    const li=document.createElement('li');li.className='preferred';
+    li.append(link(app[0]+': akvoniveloj',app[1]),' (preferinda)');list.append(li);list.hidden=false;
+  }
+  lock(true);msg('stationStatus','Serchado de stacioj en TICON-4…');
+  try{
+    const r=await rpc('serchiStaciojn',q);
+    for(const n of r.nomoj){
+      const li=document.createElement('li'),b=document.createElement('button');
+      b.type='button';b.textContent=n;b.onclick=()=>load(n);li.append(b);list.append(li);
+    }
+    list.hidden=!list.childElementCount;
+    msg('stationStatus',r.nombro ? 'Trovitaj stacioj: '+r.nombro+
+        '. Montrataj: '+r.nomoj.length+'. Elektu la deziratan stacion.' :
+        'Neniu stacio trovita. La aktivaj datumoj restas senshanghaj.');
+  }catch(e){msg('stationStatus',err(e)+' La aktivaj datumoj restas senshanghaj.',true);}
+  finally{lock(false);}
+  if(!list.hidden)list.querySelector('a,button').focus();
+}
+async function load(n){
+  if(busy)return;lock(true);msg('stationStatus','Shargado: '+n+'…');
+  try{
+    const r=await rpc('shargiStacion',n);
+    if(!r.teksto)throw new Error('Neniuj uzeblaj datumoj.');
+    $('povumo').value=r.teksto;$('alternativa').checked=false;
+    $('alternativa').disabled=true;$('stationQuery').value=r.nomo;
+    clearHits();clearResults();active('Elektita stacio: '+r.nomo,r.fonto);
+    msg('stationStatus','Shargitaj konstituantoj: '+r.nombro+'. Por kalkuli, premu Sendi.');
+  }catch(e){msg('stationStatus',err(e)+' La aktivaj datumoj restas senshanghaj.',true);}
+  finally{lock(false);}
+}
+function opt(id,v,label){$(id).add(new Option(label,String(v)));}
+function validMonth(y,m){
+  const first=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
+  const last=new Date(Date.UTC(y,m+1,0)).toISOString().slice(0,10);
+  return first<=MAX && last>=MIN;
+}
+function calendar(){
+  $('month').value=month;$('year').value=year;
+  for(const o of $('month').options)o.disabled=!validMonth(year,Number(o.value));
+  $('previous').disabled=!validMonth(year,month-1);$('next').disabled=!validMonth(year,month+1);
+  msg('selectedDate','Elektita dato: '+date+' UTK');
+  const days=$('days');days.replaceChildren();
+  const offset=(new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7;
+  for(let i=0;i<offset;i++)days.append(document.createElement('span'));
+  const today=new Date().toISOString().slice(0,10);
+  for(let i=1;i<=new Date(Date.UTC(year,month+1,0)).getUTCDate();i++){
+    const d=year+'-'+pad(month+1)+'-'+pad(i),b=document.createElement('button');
+    b.type='button';b.textContent=i;b.disabled=d<MIN||d>MAX;
+    b.classList.toggle('today',d===today);b.classList.toggle('selected',d===date);
+    b.setAttribute('aria-pressed',String(d===date));b.setAttribute('aria-label',d);
+    b.onclick=()=>{date=d;clearResults();calendar();days.querySelector('.selected').focus();};
+    days.append(b);
+  }
+}
+function now(){
+  const d=new Date();date=d.toISOString().slice(0,10);
+  year=d.getUTCFullYear();month=d.getUTCMonth();
+  $('hour').value=pad(d.getUTCHours());$('minute').value=pad(d.getUTCMinutes());
+  clearResults();calendar();
+}
+function move(delta){
+  const d=new Date(Date.UTC(year,month+delta,1));
+  year=d.getUTCFullYear();month=d.getUTCMonth();calendar();
+}
+function edited(){
+  clearHits();clearResults();msg('stationStatus','');
+  const isDefault=!$('povumo').value.trim()||$('povumo').value===DEF;
+  $('alternativa').disabled=isDefault;
+  if(isDefault){$('alternativa').checked=false;defaultLabel();}
+  else active('Mane redaktitaj datumoj','');
+}
+function render(r){
+  msg('resultTitle','Rezultoj por '+r.dato);msg('resultStation',$('active').textContent);
+  $('levelBox').hidden=r.nivelo==null;
+  msg('level',r.nivelo==null?'':r.dato+' '+r.horo+' UTK: '+r.nivelo+' '+r.unuo);
+  $('events').replaceChildren();
+  for(const e of r.eventoj){
+    const tr=document.createElement('tr');
+    for(const s of [e.speco,e.tempo,e.nivelo]){
+      const td=document.createElement('td');td.textContent=s;tr.append(td);
+    }
+    $('events').append(tr);
+  }
+  $('noEvents').hidden=!!r.eventoj.length;$('warnings').replaceChildren();
+  for(const s of r.avertoj){
+    const li=document.createElement('li');li.textContent=s;$('warnings').append(li);
+  }
+  lens=r.lenso.bazo;$('lensPlace').value=r.lenso.loko;msg('lensNote',r.lenso.rimarko);
+  lensFeedback();$('result').hidden=false;
+}
+function readPoint(index){
+  if(!plot)return;
+  const p=plot[index];msg('reading',new Date(p.t).toISOString().slice(0,16).replace('T',' ')+
+    ' UTK · Akvonivelo: '+p.h.toFixed(2).replace('.',',')+' m');
+}
+function draw(data){
+  const p=data.points;$('curveBox').hidden=true;if(p.length<2)return;
+  const c=$('curve'),ctx=c.getContext('2d'),w=c.width,h=c.height;
+  const L=65,R=20,T=25,B=45;
+  let lo=Math.min(...p.map(v=>v.h)),hi=Math.max(...p.map(v=>v.h));
+  const m=(hi-lo)*.08||.5;lo-=m;hi+=m;
+  const x=i=>L+i/(p.length-1)*(w-L-R),y=v=>T+(hi-v)/(hi-lo)*(h-T-B);
+  ctx.clearRect(0,0,w,h);ctx.font='14px sans-serif';ctx.lineWidth=1;ctx.fillStyle='#172b3a';
+  for(let i=0;i<=5;i++){
+    const v=lo+i*(hi-lo)/5;ctx.strokeStyle='#d6dce0';ctx.beginPath();
+    ctx.moveTo(L,y(v));ctx.lineTo(w-R,y(v));ctx.stroke();
+    ctx.fillText(v.toFixed(1).replace('.',',')+' m',4,y(v)+4);
+  }
+  ctx.strokeStyle='#1565c0';ctx.lineWidth=2;ctx.beginPath();
+  p.forEach((v,i)=>i?ctx.lineTo(x(i),y(v.h)):ctx.moveTo(x(i),y(v.h)));ctx.stroke();
+  ctx.fillText('Akvonivelo (m) · Tempo en UTK',L,16);
+  ctx.fillText(data.startLabel,L,h-12);
+  ctx.fillText(data.endLabel,w-R-ctx.measureText(data.endLabel).width,h-12);
+  plot=p;$('curveBox').hidden=false;readPoint(Math.floor(p.length/2));
+  c.onpointerdown=c.onpointermove=e=>{
+    if(!plot||e.isPrimary===false)return;
+    const rect=c.getBoundingClientRect(),xx=(e.clientX-rect.left)*w/rect.width;
+    readPoint(Math.round(Math.max(0,Math.min(1,(xx-L)/(w-L-R)))*(plot.length-1)));
+  };
+}
+async function calculate(e){
+  e.preventDefault();if(busy)return;
+  const input={sendoloko:date.replace(/-/g,'')+$('hour').value+$('minute').value,
+    povumo:$('povumo').value,alternativa:$('alternativa').checked};
+  clearResults();lock(true);msg('calcStatus','Kalkulado… Bonvolu atendi.');
+  try{
+    render(await rpc('addLink',input));msg('calcStatus','Desegnado de la kurbo…');
+    try{draw(await rpc('getCurve',input));msg('calcStatus','La kalkulo estas finita.');}
+    catch(ex){msg('calcStatus','La teksta rezulto estas preta, sed ne eblis montri la kurbon: '+err(ex),true);}
+  }catch(ex){msg('calcStatus',err(ex),true);}
+  finally{lock(false);}
+}
+async function copyLens(){
+  const place=$('lensPlace').value.trim().replace(/\s+/g,' ');if(!lens||!place)return;
+  const token=++generation,text=lens+' '+place;
+  $('copyLens').disabled=true;$('manual').hidden=false;
+  const ta=$('lensText');ta.value=text;ta.focus();ta.select();ta.setSelectionRange(0,text.length);
+  let copied=false;
+  try{copied=document.execCommand('copy');}catch(e){}
+  if(!copied){try{await navigator.clipboard.writeText(text);copied=true;}catch(e){}}
+  if(token!==generation)return;
+  $('lensLink').hidden=false;$('copyLens').disabled=false;$('manual').hidden=copied;
+  if(copied){
+    msg('lensStatus','Kopiite. Algluu la tekston en la lenson. Se ghi ne malfermighis, uzu la ligilon.');
+    $('lensDirect').click();
+  }else{
+    ta.focus();ta.select();msg('lensStatus','Kopiu la markitan tekston kaj poste malfermu la lenson per la ligilo.',true);
+  }
+}
+function lazy(details,id,name){
+  let loading=false,done=false;
+  $(details).addEventListener('toggle',async()=>{
+    if(!$(details).open||loading||done)return;
+    loading=true;msg(id,'Shargado…');
+    try{$(id).innerHTML=await rpc(name);done=true;}catch(e){msg(id,err(e),true);}
+    finally{loading=false;}
   });
 }
-
-el('searchButton').addEventListener('click', searchStations);
-el('stationQuery').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.isComposing) {
-    e.preventDefault();
-    searchStations();
-  }
-});
-el('stationQuery').addEventListener('input', () => {
-  clearHits();
-  message('stationStatus', '');
-});
-
-el('povumo').addEventListener('input', () => {
-  clearResults();
-  clearHits();
-  message('stationStatus', '');
-  const text = el('povumo').value;
-  if (!text.trim() || text === DEFAULT_TEXT) {
-    setDefaultLabel();
-  } else {
-    setActive('Mane redaktitaj datumoj', '', '');
-  }
-});
-
-el('predictionForm').addEventListener('submit', e => {
-  e.preventDefault();
-  calculate();
-});
-el('previous').addEventListener('click', () => moveMonth(-1));
-el('next').addEventListener('click', () => moveMonth(1));
-el('month').addEventListener('change', changeView);
-el('year').addEventListener('change', changeView);
-el('hour').addEventListener('change', clearResults);
-el('minute').addEventListener('change', clearResults);
-el('now').addEventListener('click', useNow);
-el('resetButton').addEventListener('click', resetForm);
-
-el('csvspektilo').addEventListener('toggle', () => {
-  // Kein unnötiger CSV-Download beim Aufruf des Rechners.
-  if (el('csvspektilo').open && !el('csvFrame').hasAttribute('src')) {
-    el('csvFrame').src = el('csvLink').href;
-  }
-});
-
-document.querySelector('a[href="#maro"]').addEventListener('click', e => {
-  e.preventDefault();
-  el('maro').open = true;
-  el('maro').scrollIntoView({ behavior: 'smooth' });
-});
-
-lazyInfo('maro', 'triContent', runner => runner.getTri());
-lazyInfo('examples', 'duContent', runner => runner.getDu());
-lazyInfo('sources', 'kvinContent', runner => runner.getKvin());
-
-setupOtherApps();
-setupCalendar();
-setDefaultLabel();
-useNow();
-</script>
-
-<script>
-(function () {
-  'use strict';
-
-  const canvas = document.getElementById('waterCurve');
-  const reading = document.getElementById('curveReading');
-  if (!canvas || !reading) return;
-
-  let curve = null;
-  let lastIndex = -1;
-
-  // Horizontal mit dem Finger ablesen; vertikal darf die Seite scrollen.
-  canvas.style.touchAction = 'pan-y pinch-zoom';
-  canvas.style.cursor = 'crosshair';
-
-  function showPoint(index) {
-    if (!curve || index === lastIndex) return;
-
-    const point = curve.p[index];
-    const time = new Date(point.t).toISOString()
-      .slice(0, 16).replace('T', ' ');
-
-    reading.textContent = time + ' UTK · Akvonivelo: ' +
-      point.h.toFixed(2).replace('.', ',') + ' m';
-
-    lastIndex = index;
-  }
-
-  canvas.addEventListener('kurboPreta', function (event) {
-    curve = event.detail;
-    lastIndex = -1;
-
-    // Die Mitte der 24-Stunden-Kurve ist die gewählte Uhrzeit.
-    showPoint(Math.floor(curve.p.length / 2));
-  });
-
-  function readAt(event) {
-    if (!curve || event.isPrimary === false) return;
-
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width) return;
-
-    // Auf dem Smartphone ist das Canvas schmaler als seine interne
-    // Zeichenfläche. Erst umrechnen, dann die Achsenränder abziehen.
-    const x = (event.clientX - rect.left) * curve.w / rect.width;
-    const plotWidth = curve.w - curve.left - curve.right;
-    const fraction = Math.max(0, Math.min(1, (x - curve.left) / plotWidth));
-
-    // getCurve() liefert gleichmäßig verteilte Zehn-Minuten-Punkte.
-    showPoint(Math.round(fraction * (curve.p.length - 1)));
-  }
-
-  canvas.addEventListener('pointerdown', readAt);
-  canvas.addEventListener('pointermove', readAt);
-})();
+$('search').onclick=search;
+$('stationQuery').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();search();}};
+$('stationQuery').oninput=()=>{clearHits();msg('stationStatus','');};
+$('povumo').oninput=edited;$('alternativa').onchange=clearResults;
+$('form').onsubmit=calculate;$('now').onclick=now;
+$('previous').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('month').onchange=$('year').onchange=()=>{
+  year=Number($('year').value);month=Number($('month').value);
+  if(!validMonth(year,month))month=Number((year===Number(MIN.slice(0,4))?MIN:MAX).slice(5,7))-1;
+  calendar();
+};
+$('hour').onchange=$('minute').onchange=clearResults;
+$('reset').onclick=()=>{
+  $('povumo').value=DEF;$('stationQuery').value='';$('dataDetails').open=false;edited();now();
+};
+$('lensPlace').oninput=lensFeedback;$('copyLens').onclick=copyLens;
+$('csvspektilo').ontoggle=()=>{
+  if($('csvspektilo').open&&!$('csvFrame').hasAttribute('src'))$('csvFrame').src=$('csvLink').href;
+};
+$('maroJump').onclick=e=>{e.preventDefault();$('maro').open=true;$('maro').scrollIntoView({behavior:'smooth'});};
+lazy('maro','tri','getTri');lazy('examples','du','getDu');lazy('sources','kvin','getKvin');
+MONTHS.forEach((m,i)=>opt('month',i,m));
+for(let y=Number(MIN.slice(0,4));y<=Number(MAX.slice(0,4));y++)opt('year',y,y);
+for(let i=0;i<24;i++)opt('hour',pad(i),pad(i));
+for(let i=0;i<60;i++)opt('minute',pad(i),pad(i));
+setupApps();$('alternativa').disabled=true;defaultLabel();now();
 </script>
 </body>
 </html>
