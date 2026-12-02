@@ -51,12 +51,13 @@ function legiStaciajnNomojn_() {
     .createHtmlOutputFromFile('stacionomoj')
     .getContent();
 
-  return Array.from(new Set(
-    text.replace(/^\uFEFF/, '')
-      .split(/\r\n|\n|\r/)
-      .map(line => line.trim())
-      .filter(Boolean)
-  ));
+  const names = text
+    .replace(/^\uFEFF/, '')
+    .split(/\r\n|\n|\r/)
+    .map(line => line.trim())
+    .filter(name => name !== '' && !istGesperrteTiconStation_(name));
+
+  return Array.from(new Set(names));
 }
 
 function normigiStacion_(text) {
@@ -89,6 +90,11 @@ function shargiStacion(nomo) {
   const name=String(nomo || '').trim();
   if (!name || name.length>250 || /[\x00-\x1f/\\]/.test(name))
     throw new Error('Nevalida stacia nomo.');
+    if (istGesperrteTiconStation_(name)) {
+    throw new Error(
+      'Tiu TICON-4-stacio estas ekskluzivita kaj ne povas esti shargata.'
+    );
+  }  
   const cache=CacheService.getScriptCache();
   const key=STACIO_CACHE_+'st:'+Utilities.base64EncodeWebSafe(
     Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,name));
@@ -102,4 +108,62 @@ function shargiStacion(nomo) {
     try { cache.put(key,text,21600); } catch (err) { console.warn(String(err)); }
   }
   return {nomo:name,fonto:STACIO_CSV_,nombro:text.split('\n').length,teksto:text};
+}
+
+const TICON_GESPERRTE_STATIONEN_ = new Set([
+  // Hongkong und Mazatlan: nur diese konkreten Datensätze.
+  'hong_kong-329-hkg-uhslc_fd',
+  'hong_kong-329a-hkg-uhslc_rq',
+  'hong_kong-329b-hkg-uhslc_rq',
+  'mazatlan_flotador-16-mex-unam',
+
+  // Florida: 24 Stationen.
+  'biscaynebay_s20f_t-s20f-usa-sfwmd',
+  'biscaynebay_s20g_t-s20g-usa-sfwmd',
+  'biscaynebay_s21a_t-s21a-usa-sfwmd',
+  'biscaynebay_s21_t-s21_t-usa-sfwmd',
+  'biscaynebay_s22_t-s22_t-usa-sfwmd',
+  'miami_s25_t-s25_t-usa-sfwmd',
+  'miami_s25b_t-s25b-usa-sfwmd',
+  'miamiriver_mrms1-mrms1-usa-sfwmd',
+  'miamiriver_s26_t-s26_t-usa-sfwmd',
+  'miami_north_s27_t-s27_t-usa-sfwmd',
+  'mdts-mdts-usa-sfwmd',
+  's197_t-s197-usa-sfwmd',
+  's36_t-s36_t-usa-sfwmd',
+  's37a-s37a-usa-sfwmd',
+  'g56_t_pampanobay-g56_t-usa-sfwmd',
+  'g57_t_navd88-g57_t-usa-sfwmd',
+  's44_t-s44_t-usa-sfwmd',
+  's49_t_st_lucie_northfork-s49_t-usa-sfwmd',
+  'calahootchieriver_s79_t-s79_t-usa-sfwmd',
+  'calahootchieriver_vali_75-vali7-usa-sfwmd',
+  'cocohatchee_river_coco1_t-coco1-usa-sfwmd',
+  'gg1_floridawestcoast-gg1_t-usa-sfwmd',
+  'gordon_floridawestcoast-gordo-usa-sfwmd',
+  'hendersoncreek_southwestflorida_hc1_t-hc1_t-usa-sfwmd',
+
+  // Louisiana / Mississippi: 8 Stationen.
+  'crms4529-crms4529-usa-crms',
+  'crms0173-crms0173-usa-crms',
+  'crms0176-crms0176-usa-crms',
+  'crms0179-crms0179-usa-crms',
+  'crms0511-crms0511-usa-crms',
+  'crms0531-crms0531-usa-crms',
+  'crms4110-crms4110-usa-crms',
+  'crms2418-crms2418-usa-crms',
+
+  // Kalifornien: 2 Stationen.
+  'coyote_creek_tam_valley-coy-usa-cm',
+  'mouth_of_novato_creek-mou-usa-cm',
+
+  // Puerto Rico: 1 Station.
+  'laguna_bahia_mosquito_no1_vieques_pr-50231500-usa-usgs'
+]);
+
+function istGesperrteTiconStation_(name) {
+  const id = String(name || '').trim().toLowerCase();
+  return id.endsWith('deu-wsv') ||
+         id.endsWith('nld-rws') ||
+         TICON_GESPERRTE_STATIONEN_.has(id);
 }
