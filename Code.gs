@@ -885,7 +885,6 @@ function akiriAlternativajnKonstituantojn_(nomo) {
     const datumo = troviDatumon_(data) || 'Unspecified';
 
     const linioj = konstituantoj
-      .filter(k => String(k.name).toUpperCase() !== 'MKS2')
       .filter(k => k.name && isFinite(k.amplitude) && isFinite(k.phase))
       .map(k => {
         const amplitudeCm = Number(k.amplitude) * 100;
@@ -1471,4 +1470,31 @@ function valoroAlTeksto_(v) {
   }
 
   return '';
+}
+
+function testMKS2Portsmouth() {
+  const r = shargiStacion('portsmouth-ptm-gbr-bodc');
+  
+  const csvZeile = r.teksto.split('\n')
+    .find(line => line.split(',')[2] === 'MKS2');
+
+  const rechnerZeile = prepariDatumojn_(r.teksto).datumoj.split('\n')
+    .find(line => line.startsWith('MKS2 '));
+
+  console.log('Quelle: ' + r.fonto);
+  console.log('Anzahl importiert: ' + r.nombro);
+  console.log('Nach JSON-Import: ' + (csvZeile || 'FEHLT'));
+  console.log('Vor Berechnung: ' + (rechnerZeile || 'FEHLT'));
+}
+
+function testMKS2QuelleUndLader() {
+  const r = shargiStacion('portsmouth-ptm-gbr-bodc');
+  const json = JSON.parse(UrlFetchApp.fetch(r.fonto).getContentText());
+  const liste = json.harmonic_constituents;
+
+  console.log('Roh-JSON: ' + liste.length + ' Konstituenten; MKS2: ' +
+    JSON.stringify(liste.find(k => k.name === 'MKS2') || null));
+
+  console.log('Stationstext: ' +
+    (r.teksto.split('\n').find(z => z.split(',')[2] === 'MKS2') || 'MKS2 FEHLT'));
 }
