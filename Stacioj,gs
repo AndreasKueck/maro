@@ -111,11 +111,15 @@ function shargiStacion(nomo) {
 }
 
 const TICON_GESPERRTE_STATIONEN_ = new Set([
-  // Hongkong und Mazatlan: nur diese konkreten Datensätze.
+  // Hongkong, Mazatlan, Cape d'Or, Ominato, Gorge at Craigflower: nur diese konkreten Datensätze.
   'hong_kong-329-hkg-uhslc_fd',
   'hong_kong-329a-hkg-uhslc_rq',
   'hong_kong-329b-hkg-uhslc_rq',
   'mazatlan_flotador-16-mex-unam',
+  'cape_dor-240-can-meds',
+  'mazatlan_radar-16-mex-unam',
+  'ominato-hd04-jpn-jodc_jcg',
+  'gorge_at_craigflower_bc-7124-can-meds',
 
   // Florida: 24 Stationen.
   'biscaynebay_s20f_t-s20f-usa-sfwmd',
